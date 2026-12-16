@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULTIX7 — Grade 7 Chef & Multiplication Speed Trainer (v2.0)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes slidePulse {
+      0% { transform: translateX(0) scale(1); opacity: 1; }
+      35% { transform: translateX(-18px) scale(0.985); opacity: 0.55; }
+      70% { transform: translateX(14px) scale(1.005); opacity: 0.85; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    .slide-pulse {
+      animation: slidePulse 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes potShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-2.5deg) translateY(-1px); }
+      75% { transform: rotate(2.5deg) translateY(-1px); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(4px) scale(0.85); opacity: 0.85; }
+      100% { transform: translateY(-14px) scale(1.25); opacity: 0; }
+    }
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(12deg); }
+      40% { transform: rotate(-12deg); }
+      60% { transform: rotate(8deg); }
+      80% { transform: rotate(-8deg); }
+    }
+    @keyframes dashBlink {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.25; }
+    }
+    .anim-pot { transform-origin: 60px 68px; animation: potShake 0.45s infinite ease-in-out; }
+    .anim-steam-1 { animation: steamRise 1.6s infinite ease-out; }
+    .anim-steam-2 { animation: steamRise 1.6s 0.55s infinite ease-out; }
+    .anim-steam-3 { animation: steamRise 1.6s 1.1s infinite ease-out; }
+    .anim-bell { transform-origin: 60px 24px; animation: bellSwing 0.9s infinite ease-in-out; }
+    .anim-dash { animation: dashBlink 1.1s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="handleBrandClick()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-amber-500/20">
+          ×7
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black tracking-tight text-white text-base sm:text-lg">MULTIX7</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              CHEF EDITION v2.0
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Grade 7 Kitchen Multiplication &amp; Speed Trainer</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Rank Pill -->
+        <div id="nav-rank-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+          <span id="nav-rank-icon">🥄</span>
+          <span id="nav-rank-title" class="font-bold text-amber-300">Prep Cook</span>
+          <span class="text-slate-600">|</span>
+          <span class="font-mono-num text-slate-300"><span id="nav-mastered-count">0</span>/100</span>
+        </div>
+
+        <!-- Coach View / Back Button -->
+        <button id="btn-coach-nav" onclick="openCoachGate()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition-all flex items-center gap-1.5">
+          <span>📊</span>
+          <span>Coach View</span>
+        </button>
+        <button id="btn-student-nav" onclick="navigate('home')" class="hidden px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">
+          ← Back to Student View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: STUDENT HOME DASHBOARD ==================== -->
+    <section id="view-home" class="space-y-6">
+
+      <!-- Chef Career & Progress Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span id="home-rank-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+                🥄 Prep Cook
+              </span>
+              <span id="home-streak-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">
+                🔥 5-Win Streak: <span id="home-streak-val" class="font-mono-num text-amber-400">0</span>/5
+              </span>
+              <span id="home-pack2-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
+                👑 Pack 2 Unlocked: Catering &amp; Banquet Rush
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white pt-1">
+              Ready for your kitchen shift, Chef?
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">
+              No daily homework quotas—jump into a shift or number sprint whenever you want to sharpen your speed.
+            </p>
+          </div>
+
+          <!-- Progress Bar toward Next Rank / 100 Recipes -->
+          <div class="w-full md:w-72 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-300">Recipes Mastered</span>
+              <span class="font-mono-num font-extrabold text-amber-400"><span id="home-mastered-val">0</span> / 100</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="home-mastered-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="home-next-rank-text" class="text-[11px] text-slate-400">
+              Master 21 recipes to reach 🍳 Line Cook!
+            </p>
+          </div>
+        </div>
+
+        <!-- Mandatory Fix-It Alert Banner (if pending) -->
+        <div id="home-fixit-alert" class="hidden mt-4 p-4 rounded-xl bg-rose-950/60 border border-rose-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">🚨</span>
+            <div>
+              <p class="text-sm font-extrabold text-rose-200">Kitchen Fix-It Drill Required Before Next Ranked Shift</p>
+              <p class="text-xs text-rose-300/90">Clear the <span id="home-fixit-count" class="font-bold">0</span> missed order(s) in an untimed review to reopen Ranked Shifts.</p>
+            </div>
+          </div>
+          <button onclick="startPendingFixIt()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs whitespace-nowrap transition-all">
+            Start Fix-It Drill →
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Mode Launchpads (3 Clear Options) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- 1. Chef Kitchen Shift (100 Rotating Stories + Tricky Reading Traps, 15s per question) -->
+        <div class="rounded-2xl bg-gradient-to-br from-amber-950/75 via-slate-900 to-orange-950/70 border border-amber-500/40 p-6 flex flex-col justify-between gap-4 shadow-xl shadow-amber-950/20">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">
+                <span>👨‍🍳 Chef Kitchen Shift</span>
+              </span>
+              <span class="text-xs font-mono-num text-amber-200/80 font-semibold">15s / order</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white">Kitchen Orders</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong>10 rotating recipe orders</strong> (150s total — 15s per question). Choose reading difficulty below so you read the English carefully—not just skim numbers!
+            </p>
+
+            <!-- Reading Difficulty Selector: Standard | Mixed | Tricky (Head Chef) -->
+            <div class="space-y-1.5 pt-1">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-300/90">
+                Reading Challenge Level
+              </label>
+              <div id="chef-difficulty-group" class="grid grid-cols-3 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+                <button type="button" data-diff="standard" onclick="setChefDifficulty('standard')" class="chef-diff-btn py-2 px-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                  Standard
+                </button>
+                <button type="button" data-diff="mixed" onclick="setChefDifficulty('mixed')" class="chef-diff-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow">
+                  Mixed
+                </button>
+                <button type="button" data-diff="tricky" onclick="setChefDifficulty('tricky')" class="chef-diff-btn py-2 px-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                  Tricky 🔥
+                </button>
+              </div>
+              <p id="chef-diff-caption" class="text-[11px] text-amber-200/75 leading-snug">
+                Mix of standard orders and tricky reading traps (extra numbers, subset orders, and remaining pans).
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button id="btn-start-chef-ranked" onclick="initiateTest('chef_ranked')" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+              <span>Start Ranked Kitchen Shift</span>
+              <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-slate-950/25 text-slate-950 font-bold">10 Qs</span>
+            </button>
+            <button onclick="initiateTest('chef_mock')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-200 font-bold text-xs border border-amber-500/25 transition-all">
+              Practice Kitchen Warm-Up (No Streak Risk)
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Number Sprint — Ranked (20 pure math questions, 50s total) -->
+        <div class="rounded-2xl bg-slate-900/90 border border-sky-500/35 p-6 flex flex-col justify-between gap-4 shadow-xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold">
+                <span>⚡ 50s Speed Test</span>
+              </span>
+              <span class="text-xs font-mono-num text-sky-300/80 font-semibold">2.5s / fact</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white">Number Reflex</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong>20 pure multiplication equations</strong> (<span class="font-mono-num text-sky-300">2×2</span> to <span class="font-mono-num text-sky-300">12×12</span>) in 50 seconds. Auto-submits the instant you type the last digit.
+            </p>
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Pass Target</span>
+                <span class="font-mono-num font-bold text-sky-300">≥ 19 / 20</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Best 50s Score</span>
+                <span id="home-best-speed" class="font-mono-num font-bold text-white">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button onclick="initiateTest('real')" class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+              <span>Start 50s Speed Test</span>
+              <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-slate-950/20 text-slate-950 font-bold">20 Qs</span>
+            </button>
+            <button onclick="initiateTest('mock')" class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 text-sky-200 font-bold text-xs border border-sky-500/25 transition-all">
+              Mock Number Sprint (Free Warm-Up)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Pack 2: Catering & Banquet Rush / Mastery Overview -->
+        <div class="rounded-2xl bg-slate-900/90 border border-emerald-500/30 p-6 flex flex-col justify-between gap-4 shadow-xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold">
+                <span>👑 Pack 2: Banquet Rush</span>
+              </span>
+              <span id="banquet-lock-pill" class="text-xs font-mono-num text-slate-400 font-semibold">Unlocks at 81</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white">Catering Rush</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              High-volume catering orders with larger tables (<span class="font-mono-num text-emerald-300">7×8</span> to <span class="font-mono-num text-emerald-300">12×12</span>) and tricky multi-tray prep—12 seconds per order.
+            </p>
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Facts Mastered (≥85%)</span>
+                <span id="home-facts-mastered" class="font-mono-num font-bold text-emerald-300">0 / 121</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Tricky Orders Solved</span>
+                <span id="home-tricky-solved" class="font-mono-num font-bold text-amber-300">0 / 25</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button id="btn-start-banquet" onclick="initiateTest('banquet_rush')" class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+              <span id="btn-banquet-label">🔒 Reach Head Chef (81 Recipes)</span>
+            </button>
+            <button onclick="previewBanquet()" id="btn-banquet-preview" class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 text-emerald-200 font-bold text-xs border border-emerald-500/25 transition-all">
+              Try Sample Banquet Shift (Practice)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE TEST ARENA (BLIND FLOW) ==================== -->
+    <section id="view-test" class="hidden max-w-xl mx-auto space-y-5">
+      <!-- Top HUD -->
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2.5">
+          <span id="test-mode-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+            CHEF RANKED SHIFT
+          </span>
+          <span class="text-xs font-mono-num text-slate-400">
+            Q <span id="test-q-num" class="text-white font-bold">1</span>/<span id="test-q-total">10</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Time Left</span>
+            <span id="test-timer-display" class="font-mono-num text-xl font-black text-amber-400">150.0s</span>
+          </div>
+          <button onclick="abortTest()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+            Quit
+          </button>
+        </div>
+      </div>
+
+      <!-- Time Progress Bar -->
+      <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+        <div id="test-timer-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+
+      <!-- Question Card (Neutral Slide Pulse on submit — zero mid-round red/green spoilers) -->
+      <div id="test-card" class="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center space-y-6">
+
+        <!-- Pure Number Display -->
+        <div id="pure-math-display" class="py-4">
+          <div class="font-mono-num font-black text-5xl sm:text-6xl text-white tracking-tight flex items-center justify-center gap-4">
+            <span id="math-a">7</span>
+            <span class="text-amber-400">×</span>
+            <span id="math-b">8</span>
+          </div>
+        </div>
+
+        <!-- Chef Kitchen Story View (No cheat-bolded numbers on tricky/Head Chef orders!) -->
+        <div id="chef-story-display" class="hidden w-full max-w-md space-y-2.5">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold" id="chef-story-tag">
+              🍳 Kitchen Order #1
+            </span>
+            <span id="chef-tricky-badge" class="hidden px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold uppercase tracking-wider">
+              ⚠️ Read Every Word
+            </span>
+          </div>
+          <p id="chef-story-text" class="text-lg sm:text-xl font-semibold text-slate-100 leading-relaxed px-1">
+            Each tray holds 12 sliders. How many sliders in 7 trays?
+          </p>
+        </div>
+
+        <!-- Input Display Box -->
+        <div class="w-full max-w-xs">
+          <div id="test-input-box" class="h-16 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-num text-4xl font-black text-amber-300 tracking-wider">
+            <span id="test-input-text" class="opacity-40">?</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            Auto-submits when all digits are entered • Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Enter</kbd> anytime
+          </p>
+        </div>
+
+        <!-- Custom Large Thumb-Keypad -->
+        <div class="grid grid-cols-3 gap-2.5 w-full max-w-xs pt-1">
+          <button type="button" onclick="handleKeypad('1')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">1</button>
+          <button type="button" onclick="handleKeypad('2')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">2</button>
+          <button type="button" onclick="handleKeypad('3')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">3</button>
+          <button type="button" onclick="handleKeypad('4')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">4</button>
+          <button type="button" onclick="handleKeypad('5')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">5</button>
+          <button type="button" onclick="handleKeypad('6')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">6</button>
+          <button type="button" onclick="handleKeypad('7')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">7</button>
+          <button type="button" onclick="handleKeypad('8')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">8</button>
+          <button type="button" onclick="handleKeypad('9')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">9</button>
+          <button type="button" onclick="handleKeypad('DEL')" class="h-14 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-rose-300 text-sm font-extrabold transition-colors">⌫ DEL</button>
+          <button type="button" onclick="handleKeypad('0')" class="h-14 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-amber-500 active:text-slate-950 font-mono-num text-2xl font-extrabold transition-colors">0</button>
+          <button type="button" onclick="handleKeypad('OK')" class="h-14 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-black transition-colors">OK ↵</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: POST-SHIFT DEBRIEF ==================== -->
+    <section id="view-debrief" class="hidden max-w-3xl mx-auto space-y-6">
+      <div id="debrief-header-card" class="rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center space-y-3 shadow-xl">
+        <div id="debrief-status-pill" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          ✅ SHIFT PASSED
+        </div>
+        <h2 id="debrief-title" class="text-2xl sm:text-3xl font-black text-white">Service Complete!</h2>
+        <p id="debrief-subtitle" class="text-sm text-slate-300 max-w-xl mx-auto">
+          Great pace in the kitchen!
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <span class="text-[11px] text-slate-400 block">Score</span>
+            <span id="debrief-score" class="font-mono-num text-xl font-black text-white">10/10</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <span class="text-[11px] text-slate-400 block">Avg Speed</span>
+            <span id="debrief-speed" class="font-mono-num text-xl font-black text-amber-300">4.2s</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <span class="text-[11px] text-slate-400 block">Rank Progress</span>
+            <span id="debrief-mastered" class="font-mono-num text-xl font-black text-emerald-300">12/100</span>
+          </div>
+        </div>
+
+        <div id="debrief-actions" class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Missed Orders Breakdown with Animated SVG Kitchen Consequences -->
+      <div id="debrief-mistakes-section" class="hidden space-y-4">
+        <h3 class="text-lg font-extrabold text-rose-300 flex items-center gap-2">
+          <span>🔥</span>
+          <span>Kitchen Mishaps &amp; Mental Math Shortcuts</span>
+        </h3>
+        <div id="debrief-mistakes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Cards populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Full Order Log -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">Shift Ticket Log</h3>
+        <div id="debrief-log-list" class="divide-y divide-slate-800/80 text-sm">
+          <!-- Rows populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MANDATORY UNTIMED FIX-IT DRILL ==================== -->
+    <section id="view-fixit" class="hidden max-w-xl mx-auto space-y-5">
+      <div class="rounded-2xl bg-rose-950/40 border border-rose-500/40 p-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Untimed Kitchen Fix-It Drill</span>
+          <p class="text-xs text-slate-300">Fix each missed order using the mental math shortcut below.</p>
+        </div>
+        <span class="font-mono-num text-sm font-extrabold px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-amber-300">
+          <span id="fixit-progress">1</span> / <span id="fixit-total">2</span>
+        </span>
+      </div>
+
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 text-center space-y-4 shadow-2xl">
+        <!-- Animated SVG Consequence -->
+        <div id="fixit-svg-slot" class="flex justify-center"></div>
+        <div class="space-y-1">
+          <h3 id="fixit-consequence-title" class="text-lg font-extrabold text-rose-300">Pot Boiled Over!</h3>
+          <p id="fixit-consequence-text" class="text-xs text-slate-300">You miscalculated the batch—the pot boiled over onto the stove!</p>
+        </div>
+
+        <!-- Mental Math Shortcut -->
+        <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-left space-y-1">
+          <p id="fixit-trick-title" class="text-xs font-extrabold text-emerald-300">💡 Mental Math Shortcut</p>
+          <p id="fixit-trick-text" class="text-xs text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div id="fixit-story-line" class="text-sm font-semibold text-amber-200 px-2"></div>
+
+        <div id="fixit-trap-note" class="hidden text-xs text-amber-100 bg-amber-950/50 border border-amber-500/30 rounded-xl p-3 text-left leading-relaxed"></div>
+
+        <div class="font-mono-num font-extrabold text-4xl sm:text-5xl text-white flex items-center justify-center gap-4">
+          <span id="fixit-a">7</span>
+          <span class="text-amber-400">×</span>
+          <span id="fixit-b">8</span>
+          <span class="text-slate-500">=</span>
+          <span id="fixit-input-display" class="min-w-[84px] px-3 py-1 rounded-xl bg-slate-950 border-2 border-amber-500/60 text-amber-300">?</span>
+        </div>
+
+        <p id="fixit-feedback-msg" class="text-xs font-bold text-rose-400 min-h-[18px]"></p>
+
+        <!-- Fix-It Keypad -->
+        <div class="grid grid-cols-3 gap-2 max-w-xs mx-auto">
+          <button type="button" onclick="handleFixItKeypad('1')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">1</button>
+          <button type="button" onclick="handleFixItKeypad('2')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">2</button>
+          <button type="button" onclick="handleFixItKeypad('3')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">3</button>
+          <button type="button" onclick="handleFixItKeypad('4')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">4</button>
+          <button type="button" onclick="handleFixItKeypad('5')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">5</button>
+          <button type="button" onclick="handleFixItKeypad('6')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">6</button>
+          <button type="button" onclick="handleFixItKeypad('7')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">7</button>
+          <button type="button" onclick="handleFixItKeypad('8')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">8</button>
+          <button type="button" onclick="handleFixItKeypad('9')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">9</button>
+          <button type="button" onclick="handleFixItKeypad('DEL')" class="h-12 rounded-xl bg-slate-950 border border-slate-700 text-rose-300 text-xs font-extrabold">⌫ DEL</button>
+          <button type="button" onclick="handleFixItKeypad('0')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-mono-num text-xl font-extrabold">0</button>
+          <button type="button" onclick="handleFixItKeypad('OK')" class="h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">CHECK ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PARENT / COACH COMMAND CENTER ==================== -->
+    <section id="view-coach" class="hidden space-y-6">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Parent / Coach Command Center</span>
+          <h2 class="text-2xl font-black text-white">Mastery Analytics &amp; Weakness Targeting</h2>
+          <p class="text-xs text-slate-400">Tap any square in the 12×12 grid to inspect response time, accuracy, and mental math tricks.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyCoachReport()" id="btn-copy-report" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">
+            📋 Copy Progress Report
+          </button>
+          <button onclick="resetAllProgress()" class="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-slate-300 hover:text-rose-200 transition-all">
+            Reset Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Chef Career Rank</span>
+          <p id="coach-rank-val" class="text-lg font-extrabold text-amber-300 mt-1">🥄 Prep Cook</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Recipes Mastered</span>
+          <p id="coach-recipes-val" class="font-mono-num text-xl font-black text-white mt-1">0 / 100</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Facts Mastered (2–12)</span>
+          <p id="coach-facts-val" class="font-mono-num text-xl font-black text-emerald-300 mt-1">0 / 121</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Shifts &amp; Sprints Played</span>
+          <p id="coach-sessions-val" class="font-mono-num text-xl font-black text-sky-300 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 12x12 Mastery Heatmap -->
+        <div class="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white">12×12 Multiplication Mastery Heatmap</h3>
+            <div class="flex items-center gap-3 text-[11px] text-slate-300">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Strong</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Practice</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Weakness</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-800"></span> Untested</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <div id="coach-heatmap-grid" class="grid grid-cols-12 gap-1 min-w-[440px]">
+              <!-- 12x12 cells populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Selected Cell Inspector -->
+          <div id="coach-cell-inspector" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span id="inspector-fact" class="font-mono-num font-extrabold text-amber-300 text-sm">Tap any fact square above</span>
+              <p id="inspector-trick" class="text-slate-300 mt-0.5">Inspect accuracy, average speed, and the Grade 7 mental math shortcut.</p>
+            </div>
+            <div id="inspector-stats" class="font-mono-num text-slate-400 whitespace-nowrap"></div>
+          </div>
+        </div>
+
+        <!-- Top 5 Weaknesses -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <h3 class="text-base font-extrabold text-white">Top 5 Weaknesses</h3>
+          <p class="text-xs text-slate-400">Facts automatically prioritized in upcoming kitchen shifts and sprints.</p>
+          <div id="coach-weakness-list" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- COACH PIN MODAL (PIN: 1234) -->
+  <div id="coach-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center text-2xl mx-auto">
+        🔐
+      </div>
+      <div>
+        <h3 class="text-lg font-extrabold text-white">Coach View Access</h3>
+        <p class="text-xs text-slate-400 mt-1">Enter Parent / Coach PIN (default: <span class="font-mono-num text-slate-300">1234</span>)</p>
+      </div>
+      <input id="coach-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+             onkeydown="if(event.key==='Enter') verifyCoachPin()"
+             class="w-full text-center font-mono-num text-2xl tracking-[0.5em] py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400" />
+      <p id="coach-pin-error" class="hidden text-xs font-bold text-rose-400">Incorrect PIN. Try 1234.</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeCoachModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+        <button onclick="verifyCoachPin()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STORAGE & ADAPTIVE STATE ====================
+    const STORAGE_KEY = 'multix7_chef_v2_state';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            facts: parsed.facts || {},
+            recipes: parsed.recipes || {},
+            trickySolved: parsed.trickySolved || {},
+            streak: parsed.streak || 0,
+            bestSpeedScore: parsed.bestSpeedScore || null,
+            sessionsPlayed: parsed.sessionsPlayed || 0,
+            pendingFixIt: parsed.pendingFixIt || []
+          };
+        }
+      } catch (e) {}
+      return {
+        facts: {},
+        recipes: {},
+        trickySolved: {},
+        streak: 0,
+        bestSpeedScore: null,
+        sessionsPlayed: 0,
+        pendingFixIt: []
+      };
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function factKey(a, b) {
+      return `${a}x${b}`;
+    }
+
+    function getFactStats(a, b) {
+      const k = factKey(a, b);
+      const entry = appState.facts[k];
+      if (!entry) {
+        // Slightly higher base weight for harder middle/upper tables (6-9, 12)
+        const harder = (a >= 6 && a <= 9 && b >= 6 && b <= 9) || a === 12 || b === 12;
+        return { attempts: 0, correct: 0, totalMs: 0, weight: harder ? 2.4 : 1.5 };
+      }
+      return entry;
+    }
+
+    function recordFactResult(a, b, isCorrect, timeMs) {
+      const k = factKey(a, b);
+      const prev = getFactStats(a, b);
+      const attempts = prev.attempts + 1;
+      const correct = prev.correct + (isCorrect ? 1 : 0);
+      const totalMs = prev.totalMs + Math.min(timeMs, 15000);
+      let weight = prev.weight;
+
+      if (isCorrect) {
+        weight = Math.max(0.35, weight * 0.72);
+      } else {
+        weight = Math.min(12.0, weight + 4.5);
+      }
+
+      appState.facts[k] = { attempts, correct, totalMs, weight };
+    }
+
+    function getRecipeStats(id) {
+      return appState.recipes[id] || { attempts: 0, correct: 0, mastered: false };
+    }
+
+    function recordRecipeResult(id, isCorrect) {
+      if (!id) return;
+      const prev = getRecipeStats(id);
+      const attempts = prev.attempts + 1;
+      const correct = prev.correct + (isCorrect ? 1 : 0);
+      const mastered = prev.mastered || isCorrect;
+      appState.recipes[id] = { attempts, correct, mastered };
+    }
+
+    function getMasteredRecipeCount() {
+      return Object.values(appState.recipes).filter(r => r.mastered).length;
+    }
+
+    function getMasteredFactCount() {
+      let count = 0;
+      for (let a = 2; a <= 12; a++) {
+        for (let b = 2; b <= 12; b++) {
+          const st = appState.facts[factKey(a, b)];
+          if (st && st.attempts >= 2 && (st.correct / st.attempts) >= 0.85) {
+            count++;
+          }
+        }
+      }
+      return count;
+    }
+
+    function getChefRank(masteredCount) {
+      if (masteredCount >= 81) return { icon: '👑', title: 'Head Chef', nextText: 'Pack 2: Catering & Banquet Rush unlocked!' };
+      if (masteredCount >= 51) return { icon: '🔥', title: 'Sous Chef', nextText: `Master ${81 - masteredCount} more recipes to reach 👑 Head Chef!` };
+      if (masteredCount >= 21) return { icon: '🍳', title: 'Line Cook', nextText: `Master ${51 - masteredCount} more recipes to reach 🔥 Sous Chef!` };
+      return { icon: '🥄', title: 'Prep Cook', nextText: `Master ${21 - masteredCount} more recipes to reach 🍳 Line Cook!` };
+    }
+
+    // ==================== MODE CONFIGURATIONS ====================
+    const MODE_CONFIG = {
+      chef_ranked:  { label: 'CHEF RANKED SHIFT', isChef: true,  isRanked: true,  count: 10, totalSec: 150, passMin: 9,  targetSecPerQ: 15.0 },
+      chef_mock:    { label: 'CHEF PRACTICE',     isChef: true,  isRanked: false, count: 10, totalSec: 150, passMin: 9,  targetSecPerQ: 15.0 },
+      banquet_rush: { label: 'BANQUET RUSH',      isChef: true,  isRanked: true,  count: 10, totalSec: 120, passMin: 9,  targetSecPerQ: 12.0, isBanquet: true },
+      real:         { label: '50S NUMBER TEST',   isChef: false, isRanked: true,  count: 20, totalSec: 50,  passMin: 19, targetSecPerQ: 2.5 },
+      mock:         { label: 'MOCK SPRINT',       isChef: false, isRanked: false, count: 20, totalSec: 50,  passMin: 19, targetSecPerQ: 2.5 }
+    };
+
+    let chefDifficulty = 'mixed';
+
+    function setChefDifficulty(diff) {
+      chefDifficulty = diff;
+      document.querySelectorAll('.chef-diff-btn').forEach(btn => {
+        const active = btn.dataset.diff === diff;
+        btn.className = active
+          ? 'chef-diff-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow'
+          : 'chef-diff-btn py-2 px-2 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
+      });
+
+      const captionEl = document.getElementById('chef-diff-caption');
+      if (diff === 'standard') {
+        captionEl.textContent = 'Direct 100-recipe orders. Good for warming up your kitchen multiplication.';
+      } else if (diff === 'tricky') {
+        captionEl.textContent = 'Head Chef reading traps! Extra numbers, subset orders, and remaining pans — no number highlighting.';
+      } else {
+        captionEl.textContent = 'Mix of standard orders and tricky reading traps (extra numbers, subset orders, and remaining pans).';
+      }
+    }
+
+    // ==================== 100 ROTATING KITCHEN MULTIPLICATION SCENARIOS ====================
+    // Generated cleanly across all tables 2x2 .. 12x12 so all 100 unique recipe IDs exist!
+    const KITCHEN_TEMPLATES = [
+      ["Each tray holds {b} beef sliders. How many sliders are on {a} trays?", "short", "Short on Sliders!", "Party guests waited hungry while the grill scrambled to cook extra trays."],
+      ["A soup recipe needs {b} ladles of chicken broth per pot. How many ladles for {a} pots?", "boil", "Pot Boiled Over!", "You miscalculated the broth volume—the pot boiled over onto the hot burner!"],
+      ["Table orders come in {a} baskets with {b} crispy wings each. How many wings total?", "late", "Customer Scolded for Late Food!", "Table 6 complained to the manager because wings arrived 15 minutes late."],
+      ["Each marinade batch uses {b} cloves of crushed garlic. How many cloves for {a} batches?", "ruined", "Unbalanced Spice Batch!", "Wrong spice math left half the chicken wings under-seasoned."],
+      ["You plate {a} dessert dishes with {b} strawberries on each plate. How many berries total?", "short", "Dessert Platter Short!", "Banquet guests noticed missing berries on the VIP dessert plates."],
+      ["Each baking sheet fits {b} brioche buns. How many buns bake on {a} sheets?", "late", "Bread Service Delayed!", "Dinner rolls ran behind schedule and tables waited for starters."],
+      ["A catering pan holds {b} chicken skewers. How many skewers are in {a} pans?", "short", "Skewer Count Short!", "Grill line came up short during the dinner rush."],
+      ["Each sauce bottle needs {b} spoons of smoked paprika. How many spoons for {a} bottles?", "ruined", "Sauce Batch Ruined!", "Seasoning ratio was off and the house BBQ sauce had to be remade."],
+      ["You prep {a} pizza boxes with {b} slices in each box. How many slices in total?", "short", "Pizza Slices Missing!", "Takeout order was short slices and needed an emergency remake."],
+      ["Each stockpot simmers with {b} cups of vegetable stock. How many cups across {a} pots?", "boil", "Stockpot Overflowed!", "Too much liquid went on the burner and boiled over onto the range."]
+    ];
+
+    const KITCHEN_BANK_100 = (() => {
+      const pairs = [];
+      for (let a = 2; a <= 12; a++) {
+        for (let b = 2; b <= 12; b++) {
+          pairs.push([a, b]);
+        }
+      }
+      // Deterministic shuffle so all tables 2..12 are evenly represented in 100 scenarios
+      const ordered = [];
+      let idx = 0;
+      while (ordered.length < 100) {
+        const pick = pairs[(idx * 37 + 11) % pairs.length];
+        ordered.push(pick);
+        idx++;
+      }
+      return ordered.map(([a, b], i) => {
+        const tpl = KITCHEN_TEMPLATES[i % KITCHEN_TEMPLATES.length];
+        return [i + 1, a, b, tpl[0], tpl[1], tpl[2], tpl[3]];
+      });
+    })();
+
+    // ==================== TRICKY READING-COMPREHENSION KITCHEN BANK (25 SCENARIOS) ====================
+    const TRICKY_KITCHEN_BANK = [
+      {
+        id: 't1', a: 4, b: 6, answer: 24,
+        text: "Each box holds 8 packs, and each pack has 6 cookies. How many cookies are in 4 packs?",
+        cType: 'short', cTitle: 'Wrong Cookie Count!', cText: 'You multiplied box/pack numbers instead of 4 packs × 6 cookies.',
+        trapExplanation: 'The box has 8 packs, but the question asks for only 4 packs with 6 cookies each → 4 × 6 = 24 (not 8 × 6).'
+      },
+      {
+        id: 't2', a: 7, b: 8, answer: 56,
+        text: "There are 9 tables in the dining room, and 7 of them ordered 8 garlic naans each. How many naans were ordered?",
+        cType: 'late', cTitle: 'Customer Scolded for Late Bread!', cText: 'Naan count was off and Table 6 complained about waiting.',
+        trapExplanation: 'There are 9 tables total, but only 7 ordered naans → multiply 7 × 8 = 56 (not 9 × 8).'
+      },
+      {
+        id: 't3', a: 4, b: 8, answer: 32,
+        text: "You need 6 pans of 8 chicken wings. Two pans are already in the oven. How many wings are in the remaining pans?",
+        cType: 'late', cTitle: 'Wing Batch Delayed!', cText: 'Remaining pans were miscounted and tickets backed up.',
+        trapExplanation: '6 pans total minus 2 already in the oven leaves 4 remaining pans × 8 wings = 32 wings.'
+      },
+      {
+        id: 't4', a: 7, b: 8, answer: 56,
+        text: "There are 7 trays with 8 tarts on each tray, plus 6 extra tarts on a cooling rack. How many tarts are on the trays?",
+        cType: 'short', cTitle: 'Tray Count Off!', cText: 'Mixing up the rack tarts with tray tarts threw off prep.',
+        trapExplanation: 'It asks for tarts ON THE TRAYS (7 trays × 8 tarts = 56), ignoring the 6 extra tarts on the rack.'
+      },
+      {
+        id: 't5', a: 6, b: 9, answer: 54,
+        text: "Bake the pastry at 180 degrees for 25 minutes. Each of the 6 trays holds 9 tarts. How many tarts in total?",
+        cType: 'ruined', cTitle: 'Oven Temp Confused with Count!', cText: 'Using oven temperature or minutes in math ruined the batch.',
+        trapExplanation: '180° and 25 minutes are baking settings—not counts. Multiply 6 trays × 9 tarts = 54.'
+      },
+      {
+        id: 't6', a: 5, b: 7, answer: 35,
+        text: "A soup pot simmers for 45 minutes. If 5 bowls each get 7 ladles of broth, how many ladles are served?",
+        cType: 'boil', cTitle: 'Broth Boiled Over!', cText: 'Distracted by the 45-minute simmer time, the pot overflowed.',
+        trapExplanation: '45 minutes is cooking time. The serving math is 5 bowls × 7 ladles = 35 ladles.'
+      },
+      {
+        id: 't7', a: 8, b: 6, answer: 48,
+        text: "The fridge holds 3 crates of milk and the pantry has 12 cans. For the banquet, 8 crates of 6 mini-loaves are baked. How many mini-loaves?",
+        cType: 'short', cTitle: 'Banquet Bread Short!', cText: 'Fridge/pantry items distracted from the actual loaf count.',
+        trapExplanation: 'Ignore the 3 crates of milk and 12 cans; multiply 8 crates × 6 mini-loaves = 48.'
+      },
+      {
+        id: 't8', a: 6, b: 11, answer: 66,
+        text: "There are 10 chefs on duty, and 6 chefs each glaze 11 doughnuts. How many doughnuts get glazed?",
+        cType: 'late', cTitle: 'Glaze Line Stalled!', cText: 'Customer scolded staff because glazed doughnuts were short.',
+        trapExplanation: '10 chefs are on duty, but only 6 of them glaze 11 doughnuts each → 6 × 11 = 66.'
+      },
+      {
+        id: 't9', a: 5, b: 12, answer: 60,
+        text: "You planned 8 trays of 12 slider buns, but 3 trays were already used for lunch. How many buns are in the unused trays?",
+        cType: 'short', cTitle: 'Dinner Sliders Short!', cText: 'Used lunch trays were counted as available for dinner.',
+        trapExplanation: '8 trays minus 3 used = 5 unused trays × 12 buns = 60 buns.'
+      },
+      {
+        id: 't10', a: 9, b: 7, answer: 63,
+        text: "A roast takes 90 minutes in a 200-degree oven. Nine skewers each hold 7 shrimp. How many shrimp are on the skewers?",
+        cType: 'ruined', cTitle: 'Grill Timing Off!', cText: 'Mixing up 90/200 with skewer counts slowed the grill.',
+        trapExplanation: '90 minutes and 200 degrees are oven specs. Multiply 9 skewers × 7 shrimp = 63.'
+      },
+      {
+        id: 't11', a: 3, b: 12, answer: 36,
+        text: "Each crate holds 10 jars, and each jar contains 12 olives. How many olives are in 3 jars?",
+        cType: 'short', cTitle: 'Tapenade Short!', cText: 'Multiplied crate size instead of 3 jars × 12 olives.',
+        trapExplanation: 'The question asks for 3 JARS with 12 olives each → 3 × 12 = 36 olives.'
+      },
+      {
+        id: 't12', a: 8, b: 9, answer: 72,
+        text: "Twelve waiters are working tonight, and 8 tables each ordered 9 spring rolls. How many spring rolls total?",
+        cType: 'late', cTitle: 'Appetizer Ticket Late!', cText: 'Waiter count got mixed up with order count.',
+        trapExplanation: '12 is the number of waiters. Multiply 8 tables × 9 spring rolls = 72.'
+      },
+      {
+        id: 't13', a: 7, b: 6, answer: 42,
+        text: "You need 9 pots of stock, and 2 pots are already boiling. How many ladles are needed for the remaining pots if each takes 6 ladles?",
+        cType: 'boil', cTitle: 'Stockpot Boiled Over!', cText: 'Extra broth overflowed onto the burner.',
+        trapExplanation: '9 pots minus 2 already boiling = 7 remaining pots × 6 ladles = 42 ladles.'
+      },
+      {
+        id: 't14', a: 11, b: 4, answer: 44,
+        text: "There are 11 plates of tacos, plus 5 extra tacos sitting on the pass. How many tacos are on the 11 plates if each has 4 tacos?",
+        cType: 'short', cTitle: 'Taco Order Off!', cText: 'Extra tacos on the pass were tangled with plate math.',
+        trapExplanation: 'Focus on the 11 plates × 4 tacos each = 44 tacos on the plates.'
+      },
+      {
+        id: 't15', a: 6, b: 8, answer: 48,
+        text: "Dough rests for 30 minutes before baking. Six pans each hold 8 biscuits. How many biscuits are on the pans?",
+        cType: 'late', cTitle: 'Breakfast Rush Delayed!', cText: '30-minute rest time confused the batch calculation.',
+        trapExplanation: '30 minutes is rest time. Multiply 6 pans × 8 biscuits = 48.'
+      },
+      {
+        id: 't16', a: 9, b: 8, answer: 72,
+        text: "A banquet hall seats 120 guests across 12 tables, but only 9 tables ordered the 8-piece sushi platter. How many sushi pieces are needed?",
+        cType: 'short', cTitle: 'Sushi Platter Short!', cText: 'Multiplied all 12 tables instead of the 9 tables that ordered sushi.',
+        trapExplanation: 'Only 9 tables ordered the 8-piece platter → 9 × 8 = 72 pieces.'
+      },
+      {
+        id: 't17', a: 7, b: 9, answer: 63,
+        text: "You prepped 10 trays of 9 crab cakes, then sent 3 trays out to the patio. How many crab cakes remain in the kitchen?",
+        cType: 'short', cTitle: 'Crab Cake Count Off!', cText: 'Counted trays already sent out to the patio.',
+        trapExplanation: '10 trays minus 3 sent out = 7 remaining trays × 9 crab cakes = 63.'
+      },
+      {
+        id: 't18', a: 8, b: 7, answer: 56,
+        text: "Simmer the curry sauce on heat level 4 for 20 minutes. Eight bowls each get 7 meatballs. How many meatballs total?",
+        cType: 'ruined', cTitle: 'Meatball Portion Wrong!', cText: 'Heat level 4 and 20 minutes distracted from the bowl count.',
+        trapExplanation: 'Ignore heat level 4 and 20 minutes. Multiply 8 bowls × 7 meatballs = 56.'
+      },
+      {
+        id: 't19', a: 12, b: 7, answer: 84,
+        text: "Each rack holds 5 sheet pans, and each sheet pan fits 7 croissants. How many croissants fit on 12 sheet pans?",
+        cType: 'late', cTitle: 'Bakery Ticket Behind!', cText: 'Multiplied rack count instead of 12 sheet pans × 7 croissants.',
+        trapExplanation: 'The question asks about 12 sheet pans with 7 croissants each → 12 × 7 = 84.'
+      },
+      {
+        id: 't20', a: 6, b: 7, answer: 42,
+        text: "There are 9 burners on the stove, and 6 pots each need 7 spoons of tomato paste. How many spoons of paste are used?",
+        cType: 'boil', cTitle: 'Sauce Ratio Off!', cText: 'Counted empty stove burners instead of active pots.',
+        trapExplanation: 'Only 6 pots are cooking with 7 spoons each → 6 × 7 = 42 spoons.'
+      },
+      {
+        id: 't21', a: 9, b: 9, answer: 81,
+        text: "You baked 11 pans of 9 brownies, and 2 pans are cooling for tomorrow. How many brownies are ready to slice today?",
+        cType: 'short', cTitle: 'Dessert Tray Short!', cText: 'Included tomorrow’s cooling pans in today’s count.',
+        trapExplanation: '11 pans minus 2 for tomorrow = 9 pans today × 9 brownies = 81.'
+      },
+      {
+        id: 't22', a: 8, b: 12, answer: 96,
+        text: "A wedding menu lists 4 courses and 150 guests. Eight platters each hold 12 stuffed mushrooms. How many mushrooms are on the platters?",
+        cType: 'short', cTitle: 'Appetizer Platter Short!', cText: '4 courses and 150 guests were background info.',
+        trapExplanation: 'Multiply 8 platters × 12 stuffed mushrooms = 96 mushrooms.'
+      },
+      {
+        id: 't23', a: 7, b: 11, answer: 77,
+        text: "Each case holds 6 bottles of glaze, and each bottle coats 11 ribs. How many ribs can 7 bottles coat?",
+        cType: 'ruined', cTitle: 'Rib Glaze Short!', cText: 'Multiplied case size instead of 7 bottles × 11 ribs.',
+        trapExplanation: '7 bottles × 11 ribs per bottle = 77 ribs.'
+      },
+      {
+        id: 't24', a: 9, b: 12, answer: 108,
+        text: "Twelve servers are on the floor, and 9 VIP tables each ordered 12 oysters. How many oysters must be shucked?",
+        cType: 'late', cTitle: 'Oyster Bar Backed Up!', cText: 'Waiter count got mixed into the oyster order.',
+        trapExplanation: '9 VIP tables × 12 oysters each = 108 oysters.'
+      },
+      {
+        id: 't25', a: 11, b: 8, answer: 88,
+        text: "You prepped 14 trays of 8 garlic knots, and 3 trays were already served at lunch. How many garlic knots are left for dinner?",
+        cType: 'short', cTitle: 'Dinner Knots Short!', cText: 'Forgot to subtract the 3 trays served at lunch.',
+        trapExplanation: '14 trays minus 3 served = 11 trays left × 8 garlic knots = 88.'
+      }
+    ];
+
+    // ==================== ANIMATED SVG KITCHEN ILLUSTRATIONS ====================
+    function getConsequenceSVG(type) {
+      if (type === 'boil') {
+        return `
+          <svg viewBox="0 0 120 96" class="w-28 h-24">
+            <rect x="24" y="76" width="72" height="8" rx="4" fill="#334155"/>
+            <rect x="34" y="71" width="52" height="5" rx="2.5" fill="#ef4444"/>
+            <g class="anim-pot">
+              <rect x="30" y="36" width="60" height="34" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+              <rect x="22" y="42" width="8" height="6" rx="3" fill="#94a3b8"/>
+              <rect x="90" y="42" width="8" height="6" rx="3" fill="#94a3b8"/>
+              <path d="M30 38 Q42 26 54 36 Q66 24 78 36 Q86 28 90 38 Z" fill="#fef08a"/>
+              <circle cx="36" cy="46" r="4" fill="#fef08a"/>
+              <circle cx="84" cy="48" r="3.5" fill="#fef08a"/>
+            </g>
+            <circle cx="46" cy="24" r="6" fill="#94a3b8" class="anim-steam-1"/>
+            <circle cx="62" cy="20" r="7" fill="#cbd5e1" class="anim-steam-2"/>
+            <circle cx="75" cy="25" r="5.5" fill="#94a3b8" class="anim-steam-3"/>
+          </svg>`;
+      }
+      if (type === 'late') {
+        return `
+          <svg viewBox="0 0 120 96" class="w-28 h-24">
+            <rect x="22" y="72" width="76" height="10" rx="5" fill="#334155"/>
+            <g class="anim-bell">
+              <path d="M36 68 C36 44, 84 44, 84 68 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+              <circle cx="60" cy="39" r="5" fill="#fef08a"/>
+            </g>
+            <rect x="34" y="10" width="52" height="20" rx="5" fill="#ef4444"/>
+            <text x="60" y="23" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="monospace">LATE ORDER</text>
+          </svg>`;
+      }
+      if (type === 'short') {
+        return `
+          <svg viewBox="0 0 120 96" class="w-28 h-24">
+            <ellipse cx="60" cy="68" rx="46" ry="14" fill="#334155" stroke="#64748b" stroke-width="2"/>
+            <circle cx="42" cy="62" r="9" fill="#d97706" stroke="#fbbf24" stroke-width="1.5"/>
+            <circle cx="60" cy="58" r="9" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2" class="anim-dash"/>
+            <circle cx="78" cy="62" r="9" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2" class="anim-dash"/>
+            <text x="60" y="34" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="800">SHORT PORTIONS!</text>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 120 96" class="w-28 h-24">
+          <path d="M28 50 L92 50 L82 76 L38 76 Z" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="48" cy="36" r="6" fill="#64748b" class="anim-steam-1"/>
+          <circle cx="62" cy="32" r="7" fill="#94a3b8" class="anim-steam-2"/>
+          <circle cx="74" cy="37" r="5" fill="#64748b" class="anim-steam-3"/>
+          <path d="M52 58 L68 70 M68 58 L52 70" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    // ==================== GRADE 7 MENTAL MATH SHORTCUTS ====================
+    function getMathTrick(a, b) {
+      if (a === 10 || b === 10) {
+        const other = a === 10 ? b : a;
+        return { title: '×10 Zero Rule', text: `Just attach a 0 to ${other} → ${other}0.` };
+      }
+      if (a === 11 || b === 11) {
+        const other = a === 11 ? b : a;
+        if (other <= 9) {
+          return { title: '×11 Twin Digit Trick', text: `Repeat ${other} twice → ${other}${other} (${other} × 10 + ${other}).` };
+        }
+        return { title: '×11 Split & Add', text: `11 × ${other} = (10 × ${other}) + ${other} = ${10 * other} + ${other} = ${11 * other}.` };
+      }
+      if (a === 12 || b === 12) {
+        const other = a === 12 ? b : a;
+        return { title: '×12 Split into 10 + 2', text: `Do (10 × ${other}) + (2 × ${other}) = ${10 * other} + ${2 * other} = ${12 * other}.` };
+      }
+      if (a === 9 || b === 9) {
+        const other = a === 9 ? b : a;
+        return { title: '×9 Ten-Minus-One Trick', text: `Do (10 × ${other}) − ${other} = ${10 * other} − ${other} = ${9 * other}.` };
+      }
+      if (a === 5 || b === 5) {
+        const other = a === 5 ? b : a;
+        return { title: '×5 Half-of-Ten Trick', text: `Multiply ${other} × 10 = ${other * 10}, then cut in half → ${(other * 10) / 2}.` };
+      }
+      if (a === 4 || b === 4) {
+        const other = a === 4 ? b : a;
+        return { title: '×4 Double-Double Trick', text: `Double ${other} (${other * 2}), then double again → ${other * 4}.` };
+      }
+      if (a === 8 || b === 8) {
+        const other = a === 8 ? b : a;
+        return { title: '×8 Triple-Double Trick', text: `Double ${other} → ${other * 2} → ${other * 4} → ${other * 8}.` };
+      }
+      if (a === b) {
+        return { title: 'Square Number Anchor', text: `${a} × ${a} is a key square anchor = ${a * a}.` };
+      }
+      const bigger = Math.max(a, b);
+      const smaller = Math.min(a, b);
+      const half = Math.floor(smaller / 2);
+      const rest = smaller - half;
+      return {
+        title: 'Break Apart Strategy',
+        text: `Split ${smaller} into ${half} + ${rest}: (${bigger} × ${half}) + (${bigger} × ${rest}) = ${bigger * half} + ${bigger * rest} = ${a * b}.`
+      };
+    }
+
+    // ==================== QUESTION GENERATORS ====================
+    function generatePureMathQuestions(count) {
+      const pool = [];
+      for (let a = 2; a <= 12; a++) {
+        for (let b = 2; b <= 12; b++) {
+          const st = getFactStats(a, b);
+          pool.push({ a, b, weight: st.weight });
+        }
+      }
+
+      const selected = [];
+      let lastKey = '';
+      for (let i = 0; i < count; i++) {
+        const candidates = pool.filter(p => factKey(p.a, p.b) !== lastKey);
+        const totalW = candidates.reduce((s, x) => s + x.weight, 0);
+        let r = Math.random() * totalW;
+        let chosen = candidates[0];
+        for (const item of candidates) {
+          r -= item.weight;
+          if (r <= 0) {
+            chosen = item;
+            break;
+          }
+        }
+        lastKey = factKey(chosen.a, chosen.b);
+        selected.push({
+          uid: `math_${i}_${chosen.a}x${chosen.b}`,
+          isChef: false,
+          isTricky: false,
+          recipeId: null,
+          a: chosen.a,
+          b: chosen.b,
+          answer: chosen.a * chosen.b,
+          storyHtml: '',
+          storyPlain: '',
+          trapExplanation: '',
+          consequenceType: 'boil',
+          consequenceTitle: 'Speed Reflex Miss!',
+          consequenceText: `Review the mental math shortcut for ${chosen.a} × ${chosen.b}.`,
+          userAnswer: null,
+          timeMs: 0,
+          correct: false
+        });
+      }
+      return selected;
+    }
+
+    function generateRotatingKitchenQuestions(count, isBanquet = false) {
+      const standardItems = KITCHEN_BANK_100
+        .filter(item => !isBanquet || (item[1] >= 6 && item[2] >= 6))
+        .map(item => {
+          const [id, a, b, template, cType, cTitle, cText] = item;
+          const rStats = getRecipeStats(id);
+          const fStats = getFactStats(a, b);
+          let weight = fStats.weight;
+          if (rStats.attempts === 0) weight += 3.5;
+          else if (!rStats.mastered) weight += 2.0;
+          else weight = 0.4;
+
+          const storyHtml = template
+            .replace('{a}', `<strong class="text-amber-300 font-mono-num text-2xl px-1 rounded bg-amber-500/10">${a}</strong>`)
+            .replace('{b}', `<strong class="text-amber-300 font-mono-num text-2xl px-1 rounded bg-amber-500/10">${b}</strong>`);
+          const storyPlain = template.replace('{a}', a).replace('{b}', b);
+
+          return {
+            uid: `std_${id}`,
+            isChef: true,
+            isTricky: false,
+            recipeId: id,
+            a, b,
+            answer: a * b,
+            storyHtml,
+            storyPlain,
+            trapExplanation: '',
+            consequenceType: cType,
+            consequenceTitle: cTitle,
+            consequenceText: cText,
+            weight
+          };
+        });
+
+      const trickyItems = TRICKY_KITCHEN_BANK.map(t => {
+        const fStats = getFactStats(t.a, t.b);
+        const solvedBoost = appState.trickySolved[t.id] ? 0.6 : 2.8;
+        return {
+          uid: `trk_${t.id}`,
+          trickyId: t.id,
+          isChef: true,
+          isTricky: true,
+          recipeId: null,
+          a: t.a,
+          b: t.b,
+          answer: t.answer,
+          storyHtml: t.text,
+          storyPlain: t.text,
+          trapExplanation: t.trapExplanation,
+          consequenceType: t.cType,
+          consequenceTitle: t.cTitle,
+          consequenceText: t.cText,
+          weight: fStats.weight + solvedBoost
+        };
+      });
+
+      let pool = [];
+      if (isBanquet) {
+        pool = [...trickyItems.map(x => ({ ...x, weight: x.weight + 2.0 })), ...standardItems];
+      } else if (chefDifficulty === 'standard') {
+        pool = standardItems;
+      } else if (chefDifficulty === 'tricky') {
+        pool = trickyItems;
+      } else {
+        pool = [...trickyItems.map(x => ({ ...x, weight: x.weight + 1.5 })), ...standardItems];
+      }
+
+      const selected = [];
+      const usedUids = new Set();
+
+      for (let i = 0; i < count; i++) {
+        const candidates = pool.filter(p => !usedUids.has(p.uid));
+        const source = candidates.length > 0 ? candidates : pool;
+        const totalWeight = source.reduce((sum, item) => sum + item.weight, 0);
+        let r = Math.random() * totalWeight;
+        let chosen = source[0];
+
+        for (const item of source) {
+          r -= item.weight;
+          if (r <= 0) {
+            chosen = item;
+            break;
+          }
+        }
+
+        usedUids.add(chosen.uid);
+        selected.push({
+          ...chosen,
+          userAnswer: null,
+          timeMs: 0,
+          correct: false
+        });
+      }
+      return selected;
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigate(viewId) {
+      ['home', 'test', 'debrief', 'fixit', 'coach'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+      const isCoach = viewId === 'coach';
+      document.getElementById('btn-coach-nav').classList.toggle('hidden', isCoach);
+      document.getElementById('btn-student-nav').classList.toggle('hidden', !isCoach);
+
+      if (viewId === 'home') renderHomeDashboard();
+      if (viewId === 'coach') renderCoachDashboard();
+    }
+
+    function handleBrandClick() {
+      if (activeTest && activeTest.timerId) return;
+      navigate('home');
+    }
+
+    // ==================== TEST ENGINE (COUNTDOWN + BLIND FLOW SPRINT) ====================
+    let activeTest = null;
+
+    function initiateTest(modeKey, forcePractice = false) {
+      const cfg = { ...MODE_CONFIG[modeKey] };
+      if (forcePractice) {
+        cfg.isRanked = false;
+        cfg.label = 'BANQUET PRACTICE';
+      }
+
+      // Enforce mandatory Fix-It drill before Ranked Shifts if pending
+      if (cfg.isRanked && cfg.isChef && appState.pendingFixIt.length > 0) {
+        startPendingFixIt();
+        return;
+      }
+
+      const questions = cfg.isChef
+        ? generateRotatingKitchenQuestions(cfg.count, Boolean(cfg.isBanquet))
+        : generatePureMathQuestions(cfg.count);
+
+      activeTest = {
+        modeKey,
+        cfg,
+        questions,
+        currentIndex: 0,
+        input: '',
+        startTimeMs: performance.now(),
+        questionStartMs: performance.now(),
+        remainingMs: cfg.totalSec * 1000,
+        timerId: null
+      };
+
+      document.getElementById('test-mode-badge').textContent = cfg.label;
+      document.getElementById('test-q-total').textContent = cfg.count;
+
+      navigate('test');
+      renderActiveQuestion();
+      startTestTimer();
+    }
+
+    function previewBanquet() {
+      initiateTest('banquet_rush', true);
+    }
+
+    function startTestTimer() {
+      if (activeTest.timerId) clearInterval(activeTest.timerId);
+      const totalMs = activeTest.cfg.totalSec * 1000;
+
+      activeTest.timerId = setInterval(() => {
+        const elapsed = performance.now() - activeTest.startTimeMs;
+        const left = Math.max(0, totalMs - elapsed);
+        activeTest.remainingMs = left;
+
+        const timerEl = document.getElementById('test-timer-display');
+        const barEl = document.getElementById('test-timer-bar');
+        timerEl.textContent = `${(left / 1000).toFixed(1)}s`;
+        barEl.style.width = `${(left / totalMs) * 100}%`;
+
+        if (left <= 10000) {
+          timerEl.className = 'font-mono-num text-xl font-black text-rose-400';
+          barEl.className = 'h-full bg-rose-500 transition-all duration-100';
+        } else {
+          timerEl.className = 'font-mono-num text-xl font-black text-amber-400';
+          barEl.className = 'h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100';
+        }
+
+        if (left <= 0) {
+          finishTest(true);
+        }
+      }, 80);
+    }
+
+    function abortTest() {
+      if (activeTest && activeTest.timerId) clearInterval(activeTest.timerId);
+      activeTest = null;
+      navigate('home');
+    }
+
+    function renderActiveQuestion() {
+      const q = activeTest.questions[activeTest.currentIndex];
+      const totalQ = activeTest.questions.length;
+
+      document.getElementById('test-q-num').textContent = activeTest.currentIndex + 1;
+      activeTest.input = '';
+      updateTestInputUI();
+
+      const pureMathEl = document.getElementById('pure-math-display');
+      const chefStoryEl = document.getElementById('chef-story-display');
+
+      if (q.isChef) {
+        pureMathEl.classList.add('hidden');
+        chefStoryEl.classList.remove('hidden');
+        const labelPrefix = q.isTricky
+          ? `🧠 Tricky Order #${activeTest.currentIndex + 1}/${totalQ}`
+          : `🍳 Recipe #${q.recipeId} • Order ${activeTest.currentIndex + 1}/${totalQ}`;
+        document.getElementById('chef-story-tag').textContent = labelPrefix;
+        document.getElementById('chef-tricky-badge').classList.toggle('hidden', !q.isTricky);
+        document.getElementById('chef-story-text').innerHTML = q.storyHtml;
+      } else {
+        chefStoryEl.classList.add('hidden');
+        pureMathEl.classList.remove('hidden');
+        document.getElementById('math-a').textContent = q.a;
+        document.getElementById('math-b').textContent = q.b;
+      }
+    }
+
+    function updateTestInputUI() {
+      const txtEl = document.getElementById('test-input-text');
+      if (activeTest.input.length === 0) {
+        txtEl.textContent = '?';
+        txtEl.classList.add('opacity-40');
+      } else {
+        txtEl.textContent = activeTest.input;
+        txtEl.classList.remove('opacity-40');
+      }
+    }
+
+    function handleKeypad(key) {
+      if (!activeTest) return;
+      if (key === 'DEL') {
+        activeTest.input = activeTest.input.slice(0, -1);
+        updateTestInputUI();
+        return;
+      }
+      if (key === 'OK') {
+        if (activeTest.input.length > 0) submitCurrentAnswer();
+        return;
+      }
+      if (activeTest.input.length >= 3) return;
+      activeTest.input += key;
+      updateTestInputUI();
+
+      // Auto-submit the instant final expected digit is typed (Zero-Lag Input)
+      const q = activeTest.questions[activeTest.currentIndex];
+      const expectedDigits = String(q.answer).length;
+      if (activeTest.input.length === expectedDigits) {
+        submitCurrentAnswer();
+      }
+    }
+
+    function submitCurrentAnswer() {
+      const now = performance.now();
+      const q = activeTest.questions[activeTest.currentIndex];
+      const val = parseInt(activeTest.input, 10);
+
+      q.userAnswer = isNaN(val) ? null : val;
+      q.timeMs = Math.max(150, Math.round(now - activeTest.questionStartMs));
+      q.correct = q.userAnswer === q.answer;
+
+      // Record adaptive fact & recipe stats
+      recordFactResult(q.a, q.b, q.correct, q.timeMs);
+      if (q.recipeId) recordRecipeResult(q.recipeId, q.correct);
+      if (q.trickyId && q.correct) appState.trickySolved[q.trickyId] = true;
+
+      // Neutral slide pulse (zero red/green mid-round spoiler)
+      const card = document.getElementById('test-card');
+      card.classList.remove('slide-pulse');
+      void card.offsetWidth;
+      card.classList.add('slide-pulse');
+
+      activeTest.currentIndex++;
+      if (activeTest.currentIndex >= activeTest.questions.length) {
+        finishTest(false);
+      } else {
+        activeTest.questionStartMs = performance.now();
+        renderActiveQuestion();
+      }
+    }
+
+    function finishTest(timedOut) {
+      if (activeTest.timerId) clearInterval(activeTest.timerId);
+      const test = activeTest;
+      activeTest = null;
+
+      // Mark any unanswered questions on timeout
+      for (let i = test.currentIndex; i < test.questions.length; i++) {
+        const q = test.questions[i];
+        q.userAnswer = null;
+        q.timeMs = Math.round(test.cfg.targetSecPerQ * 1000);
+        q.correct = false;
+        recordFactResult(q.a, q.b, false, q.timeMs);
+      }
+
+      const correctCount = test.questions.filter(q => q.correct).length;
+      const totalCount = test.questions.length;
+      const passed = !timedOut && correctCount >= test.cfg.passMin;
+      const answeredQs = test.questions.filter(q => q.userAnswer !== null);
+      const avgSec = answeredQs.length > 0
+        ? (answeredQs.reduce((s, q) => s + q.timeMs, 0) / answeredQs.length / 1000).toFixed(1)
+        : '—';
+
+      appState.sessionsPlayed++;
+      if (test.modeKey === 'real' && (appState.bestSpeedScore === null || correctCount > appState.bestSpeedScore)) {
+        appState.bestSpeedScore = correctCount;
+      }
+
+      const mistakes = test.questions.filter(q => !q.correct);
+
+      // Update 5-win streak & mandatory Fix-It queue on Ranked Chef Shifts
+      if (test.cfg.isRanked && test.cfg.isChef) {
+        if (passed) {
+          appState.streak = Math.min(5, appState.streak + 1);
+          appState.pendingFixIt = [];
+        } else {
+          appState.streak = 0;
+          if (mistakes.length > 0) {
+            appState.pendingFixIt = mistakes.map(m => ({
+              a: m.a,
+              b: m.b,
+              answer: m.answer,
+              storyPlain: m.storyPlain || '',
+              trapExplanation: m.trapExplanation || '',
+              consequenceType: m.consequenceType || 'boil',
+              consequenceTitle: m.consequenceTitle || 'Pot Boiled Over!',
+              consequenceText: m.consequenceText || 'Miscalculated batch!'
+            }));
+          }
+        }
+      }
+
+      saveState();
+      renderDebrief(test, correctCount, totalCount, passed, timedOut, avgSec, mistakes);
+    }
+
+    function renderDebrief(test, correctCount, totalCount, passed, timedOut, avgSec, mistakes) {
+      navigate('debrief');
+
+      const pillEl = document.getElementById('debrief-status-pill');
+      const titleEl = document.getElementById('debrief-title');
+      const subEl = document.getElementById('debrief-subtitle');
+
+      if (passed) {
+        pillEl.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        pillEl.textContent = `✅ ${test.cfg.label} PASSED`;
+        titleEl.textContent = test.cfg.isChef ? 'Clean Kitchen Service!' : 'Lightning Reflexes!';
+        subEl.textContent = `You scored ${correctCount}/${totalCount} (target ≥ ${test.cfg.passMin}/${totalCount}).`;
+      } else {
+        pillEl.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        pillEl.textContent = timedOut ? '⏰ TIME EXPIRED' : `⚠️ NEEDS ${test.cfg.passMin}/${totalCount} TO PASS`;
+        titleEl.textContent = test.cfg.isChef ? 'Kitchen Mishap on Shift!' : 'Keep Building Speed!';
+        subEl.textContent = appState.pendingFixIt.length > 0
+          ? 'Clear the untimed Fix-It Drill to review your missed orders before your next Ranked Shift.'
+          : 'Review the mental math shortcuts below and jump back in whenever ready.';
+      }
+
+      document.getElementById('debrief-score').textContent = `${correctCount}/${totalCount}`;
+      document.getElementById('debrief-speed').textContent = `${avgSec}s`;
+      document.getElementById('debrief-mastered').textContent = `${getMasteredRecipeCount()}/100`;
+
+      // Action Buttons
+      const actionsEl = document.getElementById('debrief-actions');
+      if (appState.pendingFixIt.length > 0) {
+        actionsEl.innerHTML = `
+          <button onclick="startPendingFixIt()" class="px-5 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-rose-500/20">
+            🔧 Start Mandatory Fix-It Drill (${appState.pendingFixIt.length}) →
+          </button>
+          <button onclick="navigate('home')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+            Home Dashboard
+          </button>`;
+      } else {
+        actionsEl.innerHTML = `
+          <button onclick="initiateTest('${test.modeKey}')" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20">
+            ↻ Run Another ${test.cfg.label}
+          </button>
+          <button onclick="navigate('home')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+            Home Dashboard
+          </button>`;
+      }
+
+      // Mistakes Section
+      const mistakesSec = document.getElementById('debrief-mistakes-section');
+      const mistakesList = document.getElementById('debrief-mistakes-list');
+      if (mistakes.length > 0) {
+        mistakesSec.classList.remove('hidden');
+        mistakesList.innerHTML = mistakes.map(q => {
+          const trick = getMathTrick(q.a, q.b);
+          return `
+            <div class="rounded-2xl bg-slate-900 border border-rose-500/35 p-4 space-y-3 flex flex-col justify-between">
+              <div class="flex items-center gap-3">
+                <div class="shrink-0">${getConsequenceSVG(q.consequenceType)}</div>
+                <div class="space-y-1">
+                  <span class="text-xs font-extrabold text-rose-300">${q.consequenceTitle}</span>
+                  <p class="text-xs text-slate-300 leading-snug">${q.consequenceText}</p>
+                  <p class="font-mono-num text-sm font-extrabold text-white pt-1">
+                    ${q.a} × ${q.b} = <span class="text-emerald-400">${q.answer}</span>
+                    <span class="text-xs text-rose-400 font-normal">(You: ${q.userAnswer ?? 'Time out'})</span>
+                  </p>
+                </div>
+              </div>
+
+              ${q.storyPlain ? `<p class="text-xs text-amber-200/90 italic bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">"${q.storyPlain}"</p>` : ''}
+
+              ${q.trapExplanation ? `
+                <div class="text-xs text-amber-100 bg-amber-950/50 p-2.5 rounded-lg border border-amber-500/30 leading-relaxed">
+                  <strong class="text-amber-300">🧠 Reading Trap Alert:</strong> ${q.trapExplanation}
+                </div>
+              ` : ''}
+
+              <div class="p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-xs space-y-0.5">
+                <span class="font-extrabold text-emerald-300 block">💡 ${trick.title}</span>
+                <span class="text-slate-200">${trick.text}</span>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        mistakesSec.classList.add('hidden');
+      }
+
+      // Ticket Log
+      const logList = document.getElementById('debrief-log-list');
+      logList.innerHTML = test.questions.map((q, idx) => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono-num text-xs text-slate-500 w-5">#${idx + 1}</span>
+            <span>${q.correct ? '✅' : '❌'}</span>
+            <span class="font-mono-num font-bold text-white">${q.a} × ${q.b} = ${q.answer}</span>
+            ${q.isTricky ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">TRICKY</span>' : ''}
+          </div>
+          <div class="flex items-center gap-3 font-mono-num text-xs shrink-0">
+            <span class="${q.correct ? 'text-emerald-400' : 'text-rose-400'}">Ans: ${q.userAnswer ?? '—'}</span>
+            <span class="text-slate-400">${(q.timeMs / 1000).toFixed(1)}s</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MANDATORY UNTIMED FIX-IT DRILL ====================
+    let fixItState = null;
+
+    function startPendingFixIt() {
+      const queue = appState.pendingFixIt.length > 0
+        ? appState.pendingFixIt.map(item => ({ ...item }))
+        : [{
+            a: 4, b: 6, answer: 24,
+            storyPlain: 'Each box holds 8 packs, and each pack has 6 cookies. How many cookies are in 4 packs?',
+            trapExplanation: 'The box has 8 packs, but the question asks for only 4 packs with 6 cookies each → 4 × 6 = 24.',
+            consequenceType: 'short',
+            consequenceTitle: 'Wrong Cookie Count!',
+            consequenceText: 'You multiplied box/pack numbers instead of 4 packs × 6 cookies.'
+          }];
+
+      fixItState = { queue, index: 0, input: '' };
+      navigate('fixit');
+      renderFixItCard();
+    }
+
+    function renderFixItCard() {
+      const item = fixItState.queue[fixItState.index];
+      const trick = getMathTrick(item.a, item.b);
+
+      document.getElementById('fixit-progress').textContent = fixItState.index + 1;
+      document.getElementById('fixit-total').textContent = fixItState.queue.length;
+      document.getElementById('fixit-svg-slot').innerHTML = getConsequenceSVG(item.consequenceType);
+      document.getElementById('fixit-consequence-title').textContent = item.consequenceTitle;
+      document.getElementById('fixit-consequence-text').textContent = item.consequenceText;
+      document.getElementById('fixit-trick-title').textContent = `💡 ${trick.title}`;
+      document.getElementById('fixit-trick-text').textContent = trick.text;
+      document.getElementById('fixit-story-line').textContent = item.storyPlain ? `"${item.storyPlain}"` : '';
+
+      const trapNoteEl = document.getElementById('fixit-trap-note');
+      if (item.trapExplanation) {
+        trapNoteEl.classList.remove('hidden');
+        trapNoteEl.innerHTML = `<strong class="text-amber-300">🧠 Reading Trap:</strong> ${item.trapExplanation}`;
+      } else {
+        trapNoteEl.classList.add('hidden');
+      }
+
+      document.getElementById('fixit-a').textContent = item.a;
+      document.getElementById('fixit-b').textContent = item.b;
+      fixItState.input = '';
+      document.getElementById('fixit-input-display').textContent = '?';
+      document.getElementById('fixit-feedback-msg').textContent = '';
+    }
+
+    function handleFixItKeypad(key) {
+      if (!fixItState) return;
+      if (key === 'DEL') {
+        fixItState.input = fixItState.input.slice(0, -1);
+        document.getElementById('fixit-input-display').textContent = fixItState.input || '?';
+        return;
+      }
+      if (key === 'OK') {
+        checkFixItAnswer();
+        return;
+      }
+      if (fixItState.input.length >= 3) return;
+      fixItState.input += key;
+      document.getElementById('fixit-input-display').textContent = fixItState.input;
+    }
+
+    function checkFixItAnswer() {
+      const item = fixItState.queue[fixItState.index];
+      const val = parseInt(fixItState.input, 10);
+      if (val === item.answer) {
+        fixItState.index++;
+        if (fixItState.index >= fixItState.queue.length) {
+          appState.pendingFixIt = [];
+          saveState();
+          fixItState = null;
+          navigate('home');
+        } else {
+          renderFixItCard();
+        }
+      } else {
+        document.getElementById('fixit-feedback-msg').textContent = 'Not quite—use the mental math shortcut above and try again!';
+        fixItState.input = '';
+        document.getElementById('fixit-input-display').textContent = '?';
+      }
+    }
+
+    // ==================== PHYSICAL KEYBOARD SUPPORT ====================
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('coach-pin-modal').classList.contains('hidden')) return;
+
+      if (activeTest) {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          handleKeypad(e.key);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          handleKeypad('DEL');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleKeypad('OK');
+        }
+      } else if (fixItState) {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          handleFixItKeypad(e.key);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          handleFixItKeypad('DEL');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleFixItKeypad('OK');
+        }
+      }
+    });
+
+    // ==================== HOME DASHBOARD RENDERER ====================
+    function renderHomeDashboard() {
+      const masteredRecipes = getMasteredRecipeCount();
+      const masteredFacts = getMasteredFactCount();
+      const trickyCount = Object.keys(appState.trickySolved).length;
+      const rank = getChefRank(masteredRecipes);
+
+      document.getElementById('nav-rank-icon').textContent = rank.icon;
+      document.getElementById('nav-rank-title').textContent = rank.title;
+      document.getElementById('nav-mastered-count').textContent = masteredRecipes;
+
+      document.getElementById('home-rank-badge').textContent = `${rank.icon} ${rank.title}`;
+      document.getElementById('home-streak-val').textContent = appState.streak;
+      document.getElementById('home-mastered-val').textContent = masteredRecipes;
+      document.getElementById('home-mastered-bar').style.width = `${masteredRecipes}%`;
+      document.getElementById('home-next-rank-text').textContent = rank.nextText;
+
+      document.getElementById('home-best-speed').textContent =
+        appState.bestSpeedScore !== null ? `${appState.bestSpeedScore} / 20` : '—';
+      document.getElementById('home-facts-mastered').textContent = `${masteredFacts} / 121`;
+      document.getElementById('home-tricky-solved').textContent = `${trickyCount} / ${TRICKY_KITCHEN_BANK.length}`;
+
+      // Pack 2 Unlock State
+      const pack2Unlocked = masteredRecipes >= 81;
+      document.getElementById('home-pack2-badge').classList.toggle('hidden', !pack2Unlocked);
+      const banquetBtn = document.getElementById('btn-start-banquet');
+      const banquetLabel = document.getElementById('btn-banquet-label');
+      const banquetPill = document.getElementById('banquet-lock-pill');
+
+      if (pack2Unlocked) {
+        banquetBtn.disabled = false;
+        banquetBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2';
+        banquetLabel.textContent = '👑 Start Ranked Banquet Rush';
+        banquetPill.textContent = '12s / order';
+      } else {
+        banquetBtn.disabled = true;
+        banquetBtn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-800 text-slate-400 font-extrabold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        banquetLabel.textContent = `🔒 Reach Head Chef (${81 - masteredRecipes} left)`;
+        banquetPill.textContent = 'Unlocks at 81';
+      }
+
+      // Fix-It Alert Banner
+      const fixItBanner = document.getElementById('home-fixit-alert');
+      const rankedBtn = document.getElementById('btn-start-chef-ranked');
+      if (appState.pendingFixIt.length > 0) {
+        fixItBanner.classList.remove('hidden');
+        document.getElementById('home-fixit-count').textContent = appState.pendingFixIt.length;
+        rankedBtn.classList.add('opacity-60');
+      } else {
+        fixItBanner.classList.add('hidden');
+        rankedBtn.classList.remove('opacity-60');
+      }
+    }
+
+    // ==================== COACH COMMAND CENTER (PIN: 1234) ====================
+    function openCoachGate() {
+      document.getElementById('coach-pin-modal').classList.remove('hidden');
+      document.getElementById('coach-pin-error').classList.add('hidden');
+      const inp = document.getElementById('coach-pin-input');
+      inp.value = '';
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function closeCoachModal() {
+      document.getElementById('coach-pin-modal').classList.add('hidden');
+    }
+
+    function verifyCoachPin() {
+      const val = document.getElementById('coach-pin-input').value.trim();
+      if (val === '1234') {
+        closeCoachModal();
+        navigate('coach');
+      } else {
+        document.getElementById('coach-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function renderCoachDashboard() {
+      const masteredRecipes = getMasteredRecipeCount();
+      const masteredFacts = getMasteredFactCount();
+      const rank = getChefRank(masteredRecipes);
+
+      document.getElementById('coach-rank-val').textContent = `${rank.icon} ${rank.title}`;
+      document.getElementById('coach-recipes-val').textContent = `${masteredRecipes} / 100`;
+      document.getElementById('coach-facts-val').textContent = `${masteredFacts} / 121`;
+      document.getElementById('coach-sessions-val').textContent = appState.sessionsPlayed;
+
+      // Render 12x12 Heatmap (2..12 rows & cols + header row/col)
+      const gridEl = document.getElementById('coach-heatmap-grid');
+      let cellsHtml = `<div class="h-8 rounded bg-slate-950 flex items-center justify-center font-mono-num text-[11px] font-bold text-slate-500">×</div>`;
+      for (let b = 2; b <= 12; b++) {
+        cellsHtml += `<div class="h-8 rounded bg-slate-950 flex items-center justify-center font-mono-num text-xs font-extrabold text-amber-300">${b}</div>`;
+      }
+
+      const allTracked = [];
+      for (let a = 2; a <= 12; a++) {
+        cellsHtml += `<div class="h-8 rounded bg-slate-950 flex items-center justify-center font-mono-num text-xs font-extrabold text-amber-300">${a}</div>`;
+        for (let b = 2; b <= 12; b++) {
+          const st = appState.facts[factKey(a, b)];
+          let bgClass = 'bg-slate-800/80 text-slate-400 hover:border-slate-500';
+          let acc = null;
+          if (st && st.attempts > 0) {
+            acc = Math.round((st.correct / st.attempts) * 100);
+            allTracked.push({ a, b, acc, attempts: st.attempts, avgSec: (st.totalMs / st.attempts / 1000).toFixed(1), weight: st.weight });
+            if (acc >= 85) bgClass = 'bg-emerald-500/85 text-slate-950 font-extrabold';
+            else if (acc >= 60) bgClass = 'bg-amber-500/85 text-slate-950 font-extrabold';
+            else bgClass = 'bg-rose-500/85 text-white font-extrabold';
+          }
+          cellsHtml += `
+            <button type="button" onclick="inspectHeatmapCell(${a}, ${b})"
+              class="h-8 rounded border border-transparent text-[11px] font-mono-num transition-transform hover:scale-105 ${bgClass}">
+              ${a * b}
+            </button>`;
+        }
+      }
+      gridEl.innerHTML = cellsHtml;
+
+      // Top 5 Weaknesses
+      const weakEl = document.getElementById('coach-weakness-list');
+      const weaknesses = allTracked
+        .filter(x => x.acc < 90 || x.weight > 2.5)
+        .sort((x, y) => x.acc - y.acc || y.weight - x.weight)
+        .slice(0, 5);
+
+      if (weaknesses.length === 0) {
+        weakEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
+            No weak facts flagged yet! Complete a Kitchen Shift or 50s Speed Test to populate weakness rankings.
+          </div>`;
+      } else {
+        weakEl.innerHTML = weaknesses.map((w, idx) => {
+          const trick = getMathTrick(w.a, w.b);
+          return `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-num font-extrabold text-sm text-rose-300">#${idx + 1} • ${w.a} × ${w.b} = ${w.a * w.b}</span>
+                <span class="font-mono-num text-xs text-slate-400">${w.acc}% (${w.avgSec}s)</span>
+              </div>
+              <p class="text-[11px] text-slate-300">${trick.title}: ${trick.text}</p>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function inspectHeatmapCell(a, b) {
+      const st = appState.facts[factKey(a, b)];
+      const trick = getMathTrick(a, b);
+      document.getElementById('inspector-fact').textContent = `${a} × ${b} = ${a * b} — ${trick.title}`;
+      document.getElementById('inspector-trick').textContent = trick.text;
+      if (st && st.attempts > 0) {
+        const acc = Math.round((st.correct / st.attempts) * 100);
+        const avgSec = (st.totalMs / st.attempts / 1000).toFixed(1);
+        document.getElementById('inspector-stats').textContent = `Accuracy: ${acc}% (${st.correct}/${st.attempts}) • Avg: ${avgSec}s`;
+      } else {
+        document.getElementById('inspector-stats').textContent = 'Untested yet';
+      }
+    }
+
+    function copyCoachReport() {
+      const masteredRecipes = getMasteredRecipeCount();
+      const masteredFacts = getMasteredFactCount();
+      const rank = getChefRank(masteredRecipes);
+
+      const tracked = [];
+      for (let a = 2; a <= 12; a++) {
+        for (let b = 2; b <= 12; b++) {
+          const st = appState.facts[factKey(a, b)];
+          if (st && st.attempts > 0) {
+            tracked.push({ a, b, acc: Math.round((st.correct / st.attempts) * 100) });
+          }
+        }
+      }
+      const topWeak = tracked
+        .filter(x => x.acc < 85)
+        .sort((x, y) => x.acc - y.acc)
+        .slice(0, 5)
+        .map(w => `${w.a}×${w.b} (${w.acc}%)`)
+        .join(', ') || 'None yet';
+
+      const report = [
+        `👨‍🍳 MULTIX7 Chef Progress Report`,
+        `• Chef Rank: ${rank.icon} ${rank.title}`,
+        `• Recipes Mastered: ${masteredRecipes}/100`,
+        `• Multiplication Facts Mastered (2–12): ${masteredFacts}/121`,
+        `• Best 50s Speed Test: ${appState.bestSpeedScore !== null ? appState.bestSpeedScore + '/20' : 'Not attempted yet'}`,
+        `• Focus Facts to Practice: ${topWeak}`
+      ].join('\n');
+
+      navigator.clipboard?.writeText(report);
+      const btn = document.getElementById('btn-copy-report');
+      btn.textContent = '✅ Copied to Clipboard!';
+      setTimeout(() => { btn.textContent = '📋 Copy Progress Report'; }, 2200);
+    }
+
+    function resetAllProgress() {
+      if (!confirm('Reset all student progress, recipes mastered, and heatmap data?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      appState = loadState();
+      renderCoachDashboard();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setChefDifficulty(chefDifficulty);
+      renderHomeDashboard();
+    });
+  </script>
+</body>
+</html>
